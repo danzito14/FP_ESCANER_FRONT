@@ -250,7 +250,16 @@ export class EmbeddingCapture implements OnDestroy {
 
   private msg(e: unknown): string {
     if (e instanceof Error) return e.message;
-    const err = e as { error?: { detail?: string }; message?: string };
-    return err?.error?.detail ?? err?.message ?? 'Ocurrió un error inesperado.';
+    const err = e as { status?: number; error?: { detail?: string }; message?: string };
+    const nombre = this.nombre().trim();
+    // 404 al registrar = el trabajador no está activo (el back solo acepta activos).
+    if (err?.status === 404 && nombre) {
+      return `${nombre} no está activo, así que no se le puede registrar el rostro. Revisa su estado en la lista de trabajadores.`;
+    }
+    const detalle = err?.error?.detail ?? err?.message ?? 'Ocurrió un error inesperado.';
+    // El back nombra al trabajador por su ID interno ("Trabajador 99782 …"): se muestra el nombre.
+    return nombre
+      ? detalle.replace(new RegExp(`(trabajador) +${this.idTrabajador()}(?![0-9])`, 'gi'), `$1 ${nombre}`)
+      : detalle;
   }
 }

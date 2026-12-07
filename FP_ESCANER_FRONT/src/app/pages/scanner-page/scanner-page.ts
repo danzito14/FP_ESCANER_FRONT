@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { firstValueFrom } from 'rxjs';
 
+import { ActualizacionService } from '../../core/actualizacion.service';
 import { Dispositivo } from '../../core/interfaces/dispositivo';
 import { AccesoParams, AccesoResponse } from '../../core/interfaces/escaneo';
 import { PuertaAcceso } from '../../core/interfaces/puerta-acceso';
@@ -34,6 +35,7 @@ export class ScannerPage extends ScannerBase {
   private readonly auth = inject(AuthService);
   private readonly plataforma = inject(PlatformService);
   private readonly injector = inject(Injector);
+  private readonly actualizacion = inject(ActualizacionService);
 
   readonly puertas = signal<PuertaAcceso[]>([]);
   readonly dispositivos = signal<Dispositivo[]>([]);
@@ -136,6 +138,7 @@ export class ScannerPage extends ScannerBase {
   }
 
   private mostrarResultado(cara: number, res: AccesoResponse, scoreFallback: number): void {
+    this.actualizacion.marcarActividad(); // hay fila: no instalar actualizaciones ahora
     const nombre = res.trabajador
       ? `${res.trabajador.nombre} ${res.trabajador.apellido}`
       : 'No reconocido';

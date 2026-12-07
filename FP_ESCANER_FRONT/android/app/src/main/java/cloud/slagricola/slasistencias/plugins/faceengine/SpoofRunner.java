@@ -10,7 +10,13 @@ import java.nio.FloatBuffer;
 import java.util.Collections;
 
 /** Anti-spoof pasivo (Silent-Face / MiniFASNet), MISMO modelo que el server.
- *  Réplica de recognition/antispoof.py: crop escala 2.7 → 80×80 → BGR /255 NCHW → softmax. */
+ *  Crop escala 2.7 → 80×80 → BGR 0-255 (SIN /255) NCHW → softmax.
+ *
+ *  OJO con el /255: el Silent-Face original NO normaliza (su to_tensor tiene el div(255)
+ *  comentado) y este .onnx tampoco trae la división dentro. Con /255 el modelo ve una
+ *  imagen casi negra y responde lo mismo para TODO: [0, 0.005, 0.995] = spoof, también a
+ *  la gente real. Verificado con las muestras del repo original (image_T1 real, F1/F2
+ *  fotos): sin /255 → T1 real 0.99 y F1/F2 spoof; con /255 → las tres spoof. */
 public class SpoofRunner {
     private static final float SCALE = 2.7f;   // prefijo del nombre 2.7_80x80_
     private static final int   IN    = 80;     // 80x80
@@ -41,11 +47,11 @@ public class SpoofRunner {
             float[] chw = new float[3 * hw];
             byte[] buf = new byte[hw * 3];
             crop.get(0, 0, buf);                           // BGR entrelazado (sin swapRB)
-            for (int i = 0; i < hw; i++) {
+            for (int i = 0; i < hw; i++) {                 // valores crudos 0-255 (ver arriba)
                 int o = i * 3;
-                chw[i]        = (buf[o]     & 0xFF) / 255f;  // B
-                chw[hw + i]   = (buf[o + 1] & 0xFF) / 255f;  // G
-                chw[2*hw + i] = (buf[o + 2] & 0xFF) / 255f;  // R
+                chw[i]        = buf[o]     & 0xFF;  // B
+                chw[hw + i]   = buf[o + 1] & 0xFF;  // G
+                chw[2*hw + i] = buf[o + 2] & 0xFF;  // R
             }
             t = OnnxTensor.createTensor(env, FloatBuffer.wrap(chw), new long[]{1,3,IN,IN});
             res = session.run(Collections.singletonMap(inputName, t));

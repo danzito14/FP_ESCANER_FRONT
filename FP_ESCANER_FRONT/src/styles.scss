@@ -25,6 +25,15 @@
   --accent-hover: #1c8d5c;
   --accent-soft: #e7f2ec;
 
+  /* Botón secundario (.btn a secas): misma estética que el primario (relleno sólido,
+     texto blanco, sombra suave) pero en verde salvia, más claro que el primario para
+     que se distingan. Texto blanco sobre #4e7a63 ≈ 4.9:1 de contraste. */
+  --btn-bg: #4e7a63;
+  --btn-bg-hover: #5a8a71;
+  --btn-border: transparent;
+  --btn-text: #ffffff;
+  --btn-shadow: 0 4px 12px rgba(78, 122, 99, 0.26);
+
   /* Texto */
   --text-primary: #1a1d23;
   --text-secondary: #4b5563;
@@ -59,6 +68,11 @@ body.dark-theme {
   --accent: #245640;
   --accent-hover: #27813b;
   --accent-soft: #2a1c14;
+  --btn-bg: #3f6b55;
+  --btn-bg-hover: #4b7c63;
+  --btn-border: transparent;
+  --btn-text: #ffffff;
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   --text-primary: #f3f5f8;
   --text-secondary: #b6bdc9;
   --text-muted: #7d8694;
@@ -411,10 +425,25 @@ h1, h2, h3 {
     &:last-child td { border-bottom: none; }
   }
 
-  .actions {
+  /* Celda de botones de la fila. Debe seguir siendo table-cell: con display:flex el
+     <td> deja de estirarse al alto de la fila y su borde inferior queda desfasado.
+     width:1% + nowrap la ajusta al ancho justo de sus botones, en una sola línea. */
+  td.actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+
+    .btn { vertical-align: middle; }
+    > * + * { margin-left: 0.4rem; }
+  }
+
+  /* Contenido mixto en una celda (badge + botones): alineado y con separación
+     uniforme; si no cabe, baja de línea limpio en lugar de amontonarse. */
+  .cell-flex {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.4rem;
-    justify-content: flex-end;
   }
 }
 
@@ -590,18 +619,19 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid transparent;
+  border: 1px solid var(--btn-border);
   border-radius: var(--radius-sm);
   padding: 0.55rem 1.05rem;
   font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  background: var(--bg-hover);
-  color: var(--text-primary);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  box-shadow: var(--btn-shadow);
   transition: transform 0.06s ease, background 0.15s ease, box-shadow 0.15s ease,
     border-color 0.15s ease, opacity 0.15s ease;
 
-  &:hover { background: var(--border); }
+  &:hover { background: var(--btn-bg-hover); }
   &:active { transform: translateY(1px); }
   &:disabled { opacity: 0.55; cursor: not-allowed; }
   &:focus-visible { outline: none; box-shadow: var(--ring); }
@@ -610,6 +640,7 @@ h1, h2, h3 {
 
   &.btn-primary {
     background: var(--accent);
+    border-color: transparent;
     color: #fff;
     box-shadow: 0 4px 12px rgba(36, 86, 64, 0.28);
   }
@@ -619,6 +650,7 @@ h1, h2, h3 {
     background: transparent;
     color: var(--danger);
     border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+    box-shadow: none;
   }
   &.btn-danger:hover { background: var(--danger-soft); }
 
@@ -626,6 +658,7 @@ h1, h2, h3 {
     background: transparent;
     color: var(--text-secondary);
     border-color: var(--border-strong);
+    box-shadow: none;
   }
   &.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
 }

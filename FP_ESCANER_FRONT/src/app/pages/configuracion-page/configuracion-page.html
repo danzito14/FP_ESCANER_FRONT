@@ -98,10 +98,12 @@
       <label class="voz-toggle">
         <input type="checkbox" [checked]="cfg.livenessOffline()"
           (change)="cfg.livenessOffline.set($any($event.target).checked)" />
-        Prueba de vida (anti-foto) en escáner offline
+        Prueba de vida (anti-foto) en Kiosko estación
       </label>
       <small class="hint">
-        Experimental: si rechaza caras reales, déjalo apagado. El score se ve en el log 🐞 para calibrar.
+        Viene encendida. Rechaza fotos y pantallas; a una persona real la deja pasar (si un
+        frame sale dudoso, vuelve a mirar antes de rechazar). Apágala aquí si en esta tableta
+        rechaza a gente real. El score de cada intento se ve en el log 🐞.
       </small>
     </div>
   </div>
@@ -408,6 +410,73 @@
       <small class="hint">
         En automático, si se cae internet cambia solo al escáner offline. En "solo offline" nunca usa el servidor.
       </small>
+    </div>
+  </div>
+  }
+
+  <!-- Auto-actualización del APK desde SL Store (solo Android). -->
+  @if (act.activo) {
+  <div class="config-card">
+    <div class="config-titulo">
+      <fa-icon [icon]="iconActualizar" />
+      <div>
+        <h2>Actualizaciones</h2>
+        <p>
+          La app revisa SL Store cada 30 min, baja la versión nueva sola y la instala cuando
+          el equipo lleva 5 min sin escanear ni usarse.
+        </p>
+      </div>
+    </div>
+
+    <div class="voz-controls">
+      <div>Versión instalada: <strong>{{ act.versionInstalada }}</strong></div>
+      <div>
+        Última en SL Store: <strong>{{ act.enTienda() ?? '—' }}</strong>
+        @if (act.ultimaRevision(); as r) {
+          <small class="hint"> (revisado {{ r | date: 'HH:mm' }})</small>
+        }
+      </div>
+      <div>Estado: <strong>{{ act.descripcion() }}</strong></div>
+      @if (act.error(); as e) {
+        <p class="config-aviso">{{ e }}</p>
+      }
+
+      @if (act.permisos(); as p) {
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <fa-icon [icon]="p.instalar ? iconOk : iconNo" [style.color]="p.instalar ? '#16a34a' : '#dc2626'" />
+          Permiso para instalar actualizaciones: {{ p.instalar ? 'concedido' : 'falta' }}
+          @if (!p.instalar) {
+            <button type="button" class="btn btn-sm" (click)="act.abrirPermisoInstalar()">Dar permiso</button>
+          }
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <fa-icon [icon]="p.reabrir ? iconOk : iconNo" [style.color]="p.reabrir ? '#16a34a' : '#dc2626'" />
+          Volver a abrirse sola tras actualizar: {{ p.reabrir ? 'sí' : 'falta permiso' }}
+          @if (!p.reabrir) {
+            <button type="button" class="btn btn-sm" (click)="act.abrirPermisoReabrir()">Dar permiso</button>
+          }
+        </div>
+        <small class="hint">
+          @if (p.sdk < 31) {
+            Este equipo tiene Android 11 o anterior: al instalar aparece un aviso de Android y
+            alguien debe tocar «Actualizar». En Android 12+ se instala sin preguntar.
+          } @else {
+            Este equipo instala las actualizaciones sin preguntar.
+          }
+          El segundo permiso es «Mostrar sobre otras apps»: sin él, tras actualizar queda una
+          notificación para reabrir la app.
+        </small>
+      }
+
+      <div class="config-cam-acciones">
+        <button type="button" class="btn btn-sm" (click)="act.revisar(true)"
+          [disabled]="act.estado() === 'buscando' || act.estado() === 'descargando' || act.estado() === 'instalando'">
+          <fa-icon [icon]="iconSync" /> Buscar ahora
+        </button>
+        @if (act.estado() === 'lista') {
+          <button type="button" class="btn btn-sm" (click)="act.intentarInstalar(true)">Instalar ahora</button>
+        }
+      </div>
     </div>
   </div>
   }

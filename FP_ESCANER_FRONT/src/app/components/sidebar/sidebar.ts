@@ -90,9 +90,12 @@ export class Sidebar {
         scope: 'scanner:use',
       };
       if (this.plataforma.isNative) {
+        // En el APK conviven los dos: el kiosko reconoce en el equipo (sin internet) y el
+        // otro reconoce en el servidor. En escritorio/web se queda "Escáner" a secas: ahí
+        // /scanner apunta al backend local, que también ficha sin internet.
         return [
-          { titulo: 'Escáner offline', ruta: '/escaneo', icono: faExpand, scope: 'scanner:use' },
-          normal,
+          { titulo: 'Kiosko estación', ruta: '/escaneo', icono: faExpand, scope: 'scanner:use' },
+          { ...normal, titulo: 'Escáner online' },
           { titulo: 'Registrar rostro', ruta: '/enrolar', icono: faUserPlus, scope: 'scanner:use' },
         ];
       }

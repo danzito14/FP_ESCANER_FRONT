@@ -48,6 +48,9 @@ import { VOZ_RECHAZO, vozAprobado } from '../scanner-page/scanner-base';
 
 const UMBRAL = 0.5; // match coseno (= motor.py)
 const UMBRAL_LIVENESS = 0.5; // anti-spoof: score_real mínimo
+/** Frames SEGUIDOS juzgados "foto/pantalla" para rechazar a la misma presencia. Un frame
+ *  suelto puede fallar con una persona real (movimiento, luz); una foto falla siempre. */
+const SPOOF_SEGUIDOS_PARA_RECHAZAR = 2;
 /** Con el anti-spoof APAGADO, correrlo solo 1 de cada N frames (datos de calibración
  *  sin pagar un decode nativo + una inferencia ONNX por frame). */
 const MUESTREO_LIVENESS = 10;
@@ -214,6 +217,7 @@ export class EscaneoComponent implements OnDestroy {
   private controlesTimer?: ReturnType<typeof setTimeout>;
   private procesando = false;
   private manejado = false;       // ya se registró/consultó ESTA presencia → no repite hasta que la cara se vaya
+  private spoofSeguidos = 0;      // frames seguidos que el anti-spoof juzgó foto/pantalla (esta presencia)
   private ultimoBox: { color: string; label: string } | null = null; // recuadro a mantener
   private ultimoCentro: { cx: number; cy: number } | null = null;     // centro de la cara manejada
   private sinCaraDesde = 0;       // ms del primer frame sin cara (0 = hay cara) → desbloquea
@@ -568,6 +572,7 @@ export class EscaneoComponent implements OnDestroy {
       // Sin cara (o varias): si se fue de verdad (2 frames), desbloquea para el siguiente.
       if (faces.length !== 1) {
         this.calidadPct.set(0);
+        this.spoofSeguidos = 0;
         if (!this.sinCaraDesde) this.sinCaraDesde = Date.now();
         else if (Date.now() - this.sinCaraDesde >= MS_SALIDA) this.reset();
         return;
@@ -626,7 +631,15 @@ export class EscaneoComponent implements OnDestroy {
         if (live) this.log.info(`liveness real=${live.esReal} score=${live.scoreReal.toFixed(2)}`);
         marca('liveness'); await memMarca('liveness');
       }
-      if (bloqueaLiveness && live && (!live.esReal || live.scoreReal < UMBRAL_LIVENESS)) {
+      const pareceFalso = !!live && (!live.esReal || live.scoreReal < UMBRAL_LIVENESS);
+      this.spoofSeguidos = pareceFalso ? this.spoofSeguidos + 1 : 0;
+      if (bloqueaLiveness && pareceFalso && this.spoofSeguidos < SPOOF_SEGUIDOS_PARA_RECHAZAR) {
+        // Primer frame dudoso: NO se rechaza ni se reconoce con él; se vuelve a mirar en el
+        // siguiente tick (una persona real casi siempre pasa al segundo intento).
+        this.dibujarBox(b, '#facc15', 'Verificando…');
+        return;
+      }
+      if (bloqueaLiveness && pareceFalso) {
         if (!this.enCooldownIntento('spoofing')) {
           this.cooldownIntento.set('spoofing', Date.now());
           await this.eventos.registrarIntento({ tipo: 'spoofing', sim: null,
@@ -805,6 +818,7 @@ export class EscaneoComponent implements OnDestroy {
 
   /** Suelta la presencia (la cara se fue o cambió de persona): listo para la siguiente. */
   private reset(): void {
+    this.spoofSeguidos = 0;
     if (!this.manejado && !this.ultimo() && !this.ultimoBox) return;
     this.manejado = false;
     this.ultimoBox = null;

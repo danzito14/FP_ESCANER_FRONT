@@ -1,10 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { DbService } from './db.service';
+import { ActualizacionService } from './actualizacion.service';
 import { uuidv7 } from './uuid.util';
 
 @Injectable({ providedIn: 'root' })
 export class EventosService {
   private db = inject(DbService);
+  private actualizacion = inject(ActualizacionService);
 
   private async config() {
     return {
@@ -17,6 +19,7 @@ export class EventosService {
 
   async registrarAsistencia(o: { id_trabajador: number; sim: number; dentro: boolean;
                                  lat: number | null; lon: number | null }) {
+    this.actualizacion.marcarActividad();   // hay fila: no instalar actualizaciones ahora
     const c = await this.config();
     await this.db.insertarAsistencia({
       id_asistencia: uuidv7(), id_trabajador: o.id_trabajador,
@@ -29,6 +32,7 @@ export class EventosService {
 
   async registrarIntento(o: { tipo: 'desconocido' | 'spoofing'; sim: number | null;
                               lat: number | null; lon: number | null }) {
+    this.actualizacion.marcarActividad();
     const c = await this.config();
     await this.db.insertarIntento({
       id_intento: uuidv7(), id_puerta: c.id_puerta, id_empresa: c.id_empresa, tipo: o.tipo,

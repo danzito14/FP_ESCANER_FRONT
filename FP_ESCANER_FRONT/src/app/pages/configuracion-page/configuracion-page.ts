@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   faBug,
   faCamera,
   faCircleCheck,
   faCircleXmark,
+  faCloudArrowDown,
   faDatabase,
   faRotate,
   faVolumeHigh,
@@ -37,6 +38,7 @@ import { ModeloService } from '../../core/modelo.service';
 import { SyncService } from '../../core/sync.service';
 import { SubidaService } from '../../core/subida.service';
 import { LogService } from '../../core/log.service';
+import { ActualizacionService } from '../../core/actualizacion.service';
 
 interface ResumenDatos {
   modelo: boolean;
@@ -49,7 +51,7 @@ interface ResumenDatos {
 
 @Component({
   selector: 'app-configuracion-page',
-  imports: [DecimalPipe, FaIconComponent, CalibracionKiosko],
+  imports: [DatePipe, DecimalPipe, FaIconComponent, CalibracionKiosko],
   templateUrl: './configuracion-page.html',
   styleUrl: './configuracion-page.scss',
 })
@@ -69,6 +71,7 @@ export class ConfiguracionPage {
   protected readonly sync = inject(SyncService);
   private readonly subida = inject(SubidaService);
   protected readonly log = inject(LogService);
+  protected readonly act = inject(ActualizacionService);
   /** Solo el super-admin ve/activa el panel de logs. */
   readonly esAdmin = this.auth.esAdmin;
   readonly subiendo = signal(false);
@@ -82,6 +85,7 @@ export class ConfiguracionPage {
   readonly iconNo = faCircleXmark;
   readonly iconSync = faRotate;
   readonly iconBug = faBug;
+  readonly iconActualizar = faCloudArrowDown;
 
   /** Verificación de datos para escanear offline. */
   readonly datos = signal<ResumenDatos | null>(null);

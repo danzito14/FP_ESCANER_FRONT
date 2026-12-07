@@ -1,0 +1,36 @@
+// Píldora discreta abajo a la izquierda (la de ayuda vive a la derecha).
+.act-aviso {
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  z-index: 60; // como el botón de ayuda: encima del contenido, debajo de los modales (100)
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100vw - 120px);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #245640; // verde del sistema (--accent)
+  border: 1px solid var(--border, #e6e8ec);
+  box-shadow: 0 6px 22px rgba(16, 24, 40, 0.18);
+  font-size: 0.88rem;
+  font-weight: 600;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__btn {
+    flex: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    background: #245640;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+  }
+}

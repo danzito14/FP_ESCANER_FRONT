@@ -62,14 +62,23 @@
               </span>
             </td>
             <td>
-              @if (t.tiene_embedding) {
-                <span class="badge badge-on">Sí</span>
-                <button *appPuede="'embeddings:write'" class="btn btn-sm" (click)="actualizarRostro(t)">Actualizar</button>
-                <button *appPuede="'embeddings:delete'" class="btn btn-sm btn-danger" (click)="eliminarRostro(t)">Eliminar</button>
-              } @else {
-                <span class="badge badge-off">No</span>
-                <button *appPuede="'embeddings:write'" class="btn btn-sm" (click)="registrarRostro(t)">Registrar rostro</button>
-              }
+              <div class="cell-flex">
+                @if (t.tiene_embedding) {
+                  <span class="badge badge-on">Sí</span>
+                  <button *appPuede="'embeddings:write'" class="btn btn-sm" (click)="actualizarRostro(t)">Actualizar</button>
+                  <button *appPuede="'embeddings:delete'" class="btn btn-sm btn-danger" (click)="eliminarRostro(t)">Eliminar</button>
+                } @else {
+                  <span class="badge badge-off">No</span>
+                  <!-- El back solo registra rostro a trabajadores activos (404 si no). -->
+                  <ng-container *appPuede="'embeddings:write'">
+                    @if (t.estado === 'activo') {
+                      <button class="btn btn-sm" (click)="registrarRostro(t)">Registrar rostro</button>
+                    } @else {
+                      <span class="hint-inactivo" title="Solo se puede registrar el rostro de trabajadores activos.">Actívalo para registrar</span>
+                    }
+                  </ng-container>
+                }
+              </div>
             </td>
             <td class="actions">
               <button class="btn btn-sm" (click)="verDetalle(t)">Ver</button>
