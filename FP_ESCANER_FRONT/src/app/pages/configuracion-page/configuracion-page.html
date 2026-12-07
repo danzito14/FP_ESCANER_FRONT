@@ -98,10 +98,12 @@
       <label class="voz-toggle">
         <input type="checkbox" [checked]="cfg.livenessOffline()"
           (change)="cfg.livenessOffline.set($any($event.target).checked)" />
-        Prueba de vida (anti-foto) en escáner offline
+        Prueba de vida (anti-foto) en Kiosko estación
       </label>
       <small class="hint">
-        Experimental: si rechaza caras reales, déjalo apagado. El score se ve en el log 🐞 para calibrar.
+        Viene encendida. Rechaza fotos y pantallas; a una persona real la deja pasar (si un
+        frame sale dudoso, vuelve a mirar antes de rechazar). Apágala aquí si en esta tableta
+        rechaza a gente real. El score de cada intento se ve en el log 🐞.
       </small>
     </div>
   </div>

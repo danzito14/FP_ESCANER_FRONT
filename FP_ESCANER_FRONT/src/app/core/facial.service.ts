@@ -17,7 +17,8 @@ export class FacialService {
 
   /**
    * Embedding de un archivo (uri). `conLiveness` aplica el anti-spoof, pero SOLO si está
-   * activado en Configuración (el modelo aún no está calibrado → default OFF).
+   * activado en Configuración (default ON). Un frame que sale "foto" solo se descarta:
+   * capturarDeVideo sigue juntando frames buenos, así que no rechaza de golpe a nadie.
    */
   private async embeddingDeArchivo(uri: string, conLiveness: boolean): Promise<Float32Array | null> {
     const { faces } = await FaceDetection.processImage({

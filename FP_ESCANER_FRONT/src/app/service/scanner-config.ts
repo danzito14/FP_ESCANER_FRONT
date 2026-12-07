@@ -24,7 +24,8 @@ interface ScannerCfg {
   calidad: CalidadCamara;
   alcance: AlcanceDeteccion;
   maxRostros: number;
-  livenessOffline: boolean;
+  /** Se guarda con este nombre (no `livenessOffline`): ver la nota de `livenessOffline`. */
+  antiFotoOffline: boolean;
   autoIniciar: boolean;
 }
 
@@ -64,9 +65,15 @@ export class ScannerConfigService {
   readonly alcance = signal<AlcanceDeteccion>('largo');
   /** Rostros que se detectan/escanean a la vez (entre MIN_ROSTROS y MAX_ROSTROS). */
   readonly maxRostros = signal(MIN_ROSTROS);
-  /** Aplicar la prueba de vida (anti-foto) on-device en el escáner OFFLINE. Experimental
-   *  (default OFF porque el modelo aún no está calibrado y rechaza caras reales). */
-  readonly livenessOffline = signal(false);
+  /**
+   * Aplicar la prueba de vida (anti-foto) on-device en el escáner OFFLINE (Kiosko estación)
+   * y en el enrolamiento. Default ON; se apaga desde Configuración.
+   * Rechazaba a todos por un /255 de más en SpoofRunner (corregido 2026-12-07). Mientras
+   * estuvo roto el default era OFF y TODAS las tablets lo guardaron así (el effect persiste
+   * la config completa al arrancar), por eso ahora se guarda como `antiFotoOffline` y la
+   * clave vieja se ignora: si no, el encendido de fábrica nunca llegaría a esas tablets.
+   */
+  readonly livenessOffline = signal(true);
   /**
    * Abrir la cámara al entrar al escáner, sin pulsar "Iniciar". Es lo que permite que una
    * estación desatendida quede lista para fichar tras un corte de luz. Default ON solo en
@@ -88,7 +95,7 @@ export class ScannerConfigService {
           calidad: this.calidad(),
           alcance: this.alcance(),
           maxRostros: this.maxRostros(),
-          livenessOffline: this.livenessOffline(),
+          antiFotoOffline: this.livenessOffline(),
           autoIniciar: this.autoIniciar(),
         };
         localStorage.setItem(KEY, JSON.stringify(cfg));
@@ -126,7 +133,7 @@ export class ScannerConfigService {
       if (typeof c.maxRostros === 'number') {
         this.maxRostros.set(Math.min(MAX_ROSTROS, Math.max(MIN_ROSTROS, Math.round(c.maxRostros))));
       }
-      if (typeof c.livenessOffline === 'boolean') this.livenessOffline.set(c.livenessOffline);
+      if (typeof c.antiFotoOffline === 'boolean') this.livenessOffline.set(c.antiFotoOffline);
       if (typeof c.autoIniciar === 'boolean') this.autoIniciar.set(c.autoIniciar);
     } catch {
       // Config corrupta: se ignora.
