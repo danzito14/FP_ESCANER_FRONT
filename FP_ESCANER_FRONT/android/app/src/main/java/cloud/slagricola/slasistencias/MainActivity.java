@@ -6,12 +6,14 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
+import cloud.slagricola.slasistencias.plugins.actualizador.ActualizadorPlugin;
 import cloud.slagricola.slasistencias.plugins.faceengine.FaceEnginePlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FaceEnginePlugin.class);   // debe ir ANTES de super.onCreate
+        registerPlugin(ActualizadorPlugin.class); // auto-actualización desde SL Store
         super.onCreate(savedInstanceState);
         // Kiosko de escaneo: mantén la pantalla SIEMPRE encendida mientras el APK
         // esté en primer plano, ignorando el timeout de inactividad de la tablet

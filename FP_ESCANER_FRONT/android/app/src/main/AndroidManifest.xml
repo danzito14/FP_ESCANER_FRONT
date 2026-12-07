@@ -35,6 +35,19 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Auto-actualización desde SL Store (plugins/actualizador):
+             resultado de la instalación y reapertura tras actualizarse. -->
+        <receiver
+            android:name=".plugins.actualizador.InstalacionReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".plugins.actualizador.ReinicioReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 
     <!-- Permissions -->
@@ -47,6 +60,12 @@
     <!-- Ubicación del escaneo (dentro de área) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- Auto-actualización (SL Store): instalar el APK nuevo, hacerlo sin preguntar en
+         Android 12+ y volver a abrirse después de actualizar ("mostrar sobre otras apps"). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- La cámara no es obligatoria para instalar (kioskos sin cámara frontal) -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

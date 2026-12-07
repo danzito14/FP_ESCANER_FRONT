@@ -1,5 +1,21 @@
 apply plugin: 'com.android.application'
 
+// Versión del APK = APP_VERSION de src/app/core/constants/version.ts, que genera
+// scripts/sync-version.mjs en cada `npm run build:web` (x.y.z.build). NO la pongas a
+// mano: Android solo acepta una actualización si el versionCode SUBE, y el actualizador
+// de SL Store compara contra este mismo número.
+def leerVersionApp() {
+    def f = file('../../src/app/core/constants/version.ts')
+    def m = (f.text =~ /APP_VERSION = '(\d+)\.(\d+)\.(\d+)\.(\d+)'/)
+    if (!m.find()) throw new GradleException("No encontré APP_VERSION 'x.y.z.b' en ${f}")
+    def (mayor, menor, parche, compilacion) = (1..4).collect { m.group(it) as int }
+    if (menor > 99 || parche > 99 || compilacion > 99) {
+        throw new GradleException("APP_VERSION ${mayor}.${menor}.${parche}.${compilacion}: menor, parche y build deben ser <= 99 (versionCode)")
+    }
+    return [nombre: "${mayor}.${menor}.${parche}.${compilacion}".toString(), codigo: mayor * 1000000 + menor * 10000 + parche * 100 + compilacion]
+}
+def versionApp = leerVersionApp()
+
 android {
     namespace = "cloud.slagricola.slasistencias"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +23,8 @@ android {
         applicationId "cloud.slagricola.slasistencias"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode versionApp.codigo        // 0.2.10.3 → 21003
+        versionName versionApp.nombre
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -41,6 +57,13 @@ android {
             signingConfig rootProject.file('keystore.properties').exists()
                 ? signingConfigs.release
                 : signingConfigs.debug
+        }
+    }
+    // El APK de release sale ya con el nombre que busca el actualizador en SL Store
+    // (SL_Asistencias_<versión>.apk): se sube tal cual, sin renombrar.
+    applicationVariants.all { variant ->
+        if (variant.buildType.name == 'release') {
+            variant.outputs.all { outputFileName = "SL_Asistencias_${variant.versionName}.apk" }
         }
     }
 }

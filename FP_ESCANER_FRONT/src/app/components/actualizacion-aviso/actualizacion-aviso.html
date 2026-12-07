@@ -1,0 +1,23 @@
+@switch (act.estado()) {
+  @case ('descargando') {
+    <div class="act-aviso" role="status">
+      <fa-icon [icon]="iconDescarga" />
+      <span>Descargando actualización {{ act.disponible()?.version }} · {{ act.progreso() }}%</span>
+    </div>
+  }
+  @case ('lista') {
+    <div class="act-aviso" role="status">
+      <fa-icon [icon]="iconDescarga" />
+      <span>Actualización {{ act.disponible()?.version }} lista</span>
+      <button type="button" class="act-aviso__btn" (click)="act.intentarInstalar(true)">
+        Instalar ahora
+      </button>
+    </div>
+  }
+  @case ('instalando') {
+    <div class="act-aviso" role="status">
+      <fa-icon [icon]="iconInstalar" animation="spin" />
+      <span>Instalando actualización {{ act.disponible()?.version }}…</span>
+    </div>
+  }
+}
